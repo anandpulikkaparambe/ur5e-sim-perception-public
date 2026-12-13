@@ -6,7 +6,7 @@ A UR5e with a Robotiq 2F-140 gripper looks for coloured cubes with RGB-D cameras
 |---|---|---|
 | ![Task 1](media/task1_pick_and_place.gif) | ![Task 2](media/task2_obstacles.gif) | ![Task 3](media/task3_shelf.gif) |
 
-*Left in each animation: the simulation. Right: what YOLOv8 sees in the overhead camera (top; in task 3 the front camera) and the wrist camera (bottom). 2x, 4x and 8x speed. Videos at normal speed: [Task 1](videos/task1_pick_and_place.mp4) · [Task 2](videos/task2_obstacles.mp4) · [Task 3](videos/task3_shelf.mp4)*
+*Left in each animation: the simulation. Right: what YOLOv8 sees in the overhead camera (top) and the wrist camera (bottom); in task 3 in the front, wrist and overhead cameras (top to bottom). 2x (task 1) and 4x speed. Videos at normal speed: [Task 1](videos/task1_pick_and_place.mp4) · [Task 2](videos/task2_obstacles.mp4) · [Task 3](videos/task3_shelf.mp4)*
 
 This is the follow-up of [UR5e pick and place in simulation](https://github.com/anandpulikkaparambe/ur5e-sim-pick-and-place-public), where the cube positions came from the simulator. Its four tasks get cameras one by one:
 

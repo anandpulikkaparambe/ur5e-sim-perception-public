@@ -4,7 +4,7 @@
 
 ![Task 3](../media/task3_shelf.gif)
 
-*8x speed. [Video at normal speed](../videos/task3_shelf.mp4). Right: the front camera (top) and the wrist camera (bottom).*
+*4x speed. [Video at normal speed](../videos/task3_shelf.mp4). Right: the front, wrist and overhead cameras (top to bottom).*
 
 Four cubes lie in the racks of a shelf. The overhead camera cannot look in there, so a third camera stands in front of it.
 
