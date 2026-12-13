@@ -1,12 +1,12 @@
 # UR5e pick and place with YOLOv8
 
-A UR5e with a Robotiq 2F-140 gripper looks for coloured cubes with two RGB-D cameras, picks the wanted one and drops it into a bin. It runs in Gazebo with ROS 2 and MoveIt 2. YOLOv8 finds the cubes, and the depth image gives their exact position.
+A UR5e with a Robotiq 2F-140 gripper looks for coloured cubes with RGB-D cameras, picks the wanted one and drops it into a bin. It runs in Gazebo with ROS 2 and MoveIt 2. YOLOv8 finds the cubes, and the depth image gives their exact position.
 
-| Task 1 | Task 2 |
-|---|---|
-| ![Task 1](media/task1_pick_and_place.gif) | ![Task 2](media/task2_obstacles.gif) |
+| Task 1 | Task 2 | Task 3 |
+|---|---|---|
+| ![Task 1](media/task1_pick_and_place.gif) | ![Task 2](media/task2_obstacles.gif) | ![Task 3](media/task3_shelf.gif) |
 
-*Left in each animation: the simulation. Right: what YOLOv8 sees in the overhead camera (top) and the wrist camera (bottom). 2x and 4x speed. Videos at normal speed: [Task 1](videos/task1_pick_and_place.mp4) · [Task 2](videos/task2_obstacles.mp4)*
+*Left in each animation: the simulation. Right: what YOLOv8 sees in the overhead camera (top; in task 3 the front camera) and the wrist camera (bottom). 2x, 4x and 8x speed. Videos at normal speed: [Task 1](videos/task1_pick_and_place.mp4) · [Task 2](videos/task2_obstacles.mp4) · [Task 3](videos/task3_shelf.mp4)*
 
 This is the follow-up of [UR5e pick and place in simulation](https://github.com/anandpulikkaparambe/ur5e-sim-pick-and-place-public), where the cube positions came from the simulator. Its four tasks get cameras one by one:
 
@@ -14,7 +14,7 @@ This is the follow-up of [UR5e pick and place in simulation](https://github.com/
 |---|---|---|
 | 1 | [Pick and place with two cameras](task1_pick_and_place/README.md) | 36 of 36 runs with random cube positions, all four colours |
 | 2 | [Around obstacles](task2_obstacles/README.md) | 19 of 20 runs, no obstacle touched |
-| 3 | From a shelf | planned |
+| 3 | [From a shelf](task3_shelf/README.md) | 15 of 16 runs with all four cubes in the bin, 63 of 64 cubes |
 | 4 | Two arms and doors | planned |
 
 ## How accurate are the cameras?
@@ -33,8 +33,8 @@ The worst values are cubes that are partly hidden. The arm hides cubes from the 
 
 ## How it works
 
-1. **Two cameras.** One hangs from a tripod above the table and sees everything. One sits on the gripper and looks at the cube from close by, also where the arm blocks the view from above.
-2. **YOLOv8 with rotated boxes** marks the top face of each cube and gives its colour. It runs on the CPU.
+1. **Two cameras.** One hangs from a tripod above the table and sees everything. One sits on the gripper and looks at the cube from close by, also where the arm blocks the view from above. For the shelf, a third one looks at the racks from the front.
+2. **YOLOv8 with rotated boxes** marks the top face of each cube (in the shelf its front) and gives its colour. It runs on the CPU.
 3. **The depth image** gives the height, position and rotation of that face. Boxes that do not have the size of a cube are dropped.
 4. **Obstacles** are not learned. Everything else that stands on the table in the depth image is one.
 5. **Short arm paths.** MoveIt 2 plans a direct move if it is free, and a way around if not. The table, the bin, the other cubes and the tripod are obstacles.
@@ -52,8 +52,7 @@ The training images come from the simulation and label themselves: 3556 for trai
 
 ## Next
 
-- Tasks 3 and 4 with cameras. The model has already been trained with the front faces of cubes in a shelf.
-- Sort all cubes in one run.
+- Task 4 with cameras: two arms, and cubes behind doors.
 
 ## Tech
 
