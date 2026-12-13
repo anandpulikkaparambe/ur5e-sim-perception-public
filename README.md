@@ -42,6 +42,81 @@ The worst values are cubes that are partly hidden. The arm hides cubes from the 
 
 The training images come from the simulation and label themselves: 3556 for training and 338 for validation. The model knows ten cube colours (mAP50 0.96 over all, 0.99 for the four used here; white is the weakest with 0.77).
 
+## Which planner does what
+
+For every move the arm first tries the simplest path. Only if something is in the way it looks for a longer one.
+
+| Order | Planner | Path | Used for |
+|---|---|---|---|
+| 1 | **Pilz PTP** | all joints start and stop together, the shortest way in joint angles | free moves: to the cube, to the bin |
+| 1 | **Pilz LIN** | the gripper moves on a straight line | the last centimetres to the cube, lifting, pulling out |
+| 2 | **Several PTP moves** | up, across and down again | going over an obstacle |
+| 2 | **OMPL RRTConnect** | two random search trees, one from the start and one from the goal, grow until they meet | going around an obstacle |
+
+If the direct path is blocked, the arm plans one way over the obstacle and up to four with RRTConnect for each of the nearest
+targets, and takes the **shortest** one. RRTConnect is random, so one plan alone can be a long detour. A straight line
+next to a cube is never replaced by a random path.
+
+**Inverse kinematics:** KDL (numerical). It is started from up to 8 different arm poses, because the UR5e can reach most points
+in several ways. The solution closest to the current pose is tried first.
+
+## The calculations
+
+**1. From a pixel to a point in the world.** The focal length in pixels comes from the image width $w$ and the opening angle of the
+camera. With it, the pixel $(u, v)$ and its depth $Z$ give a point, and the pose $(R, t)$ of the camera turns it into world coordinates:
+
+```math
+f = \frac{w/2}{\tan(\mathrm{fov}/2)} \qquad
+p_{cam} = Z \left( \frac{u - c_x}{f},\ \frac{v - c_y}{f},\ 1 \right) \qquad
+p_{world} = R \, p_{cam} + t
+```
+
+| Camera | Width, opening angle | $f$ | Distance to the cube's face | One pixel is |
+|---|---|---|---|---|
+| Overhead | 1280 px, 1.15 rad | 988 px | 1.14 m (on the table) | 1.16 mm |
+| Front (task 3) | 1280 px, 1.05 rad | 1105 px | 1.52 m (lowest rack) | 1.38 mm |
+| Wrist | 640 px, 1.2 rad | 468 px | 0.25 m (before the grasp) | 0.54 mm |
+
+This is why the wrist camera has the last word, although it has fewer pixels.
+
+**2. From the face to the centre of the cube.** The camera only sees a face. The centre is half a cube (57 mm / 2 = 28.5 mm) behind it.
+The measured face must be 57 mm wide, within 12 %. If it is partly hidden, the YOLO box is used, and that may be 25 % off (43 to 71 mm).
+Everything else is dropped. Each position is the median of three images.
+
+**3. Rotation.** A cube looks the same every 90°, so the gripper never has to turn by more than 45°:
+
+```math
+\mathrm{turn} = \left( (\mathrm{angle} + 45^\circ) \bmod 90^\circ \right) - 45^\circ \qquad \text{for example } 80^\circ \rightarrow -10^\circ
+```
+
+**4. Length of a path.** All paths are compared by how far the joints turn, summed over the points $q_i$ of the path:
+
+```math
+L = \sum_i \lVert q_{i+1} - q_i \rVert
+```
+
+**5. Is the path free?** MoveIt only checks the points of a path, and in a fast move they can be 9 cm apart at the gripper. So
+the space between them is checked too, every 0.02 rad. At the full reach of the UR5e (0.85 m), one joint then moves the hand by at most
+0.02 × 0.85 m = 17 mm between two checks.
+
+**6. Time of a move.** A joint speeds up, keeps its speed and brakes. With the angle $\Delta q$, speed $v$ and acceleration $a$:
+
+```math
+T = \frac{\Delta q}{v} + \frac{v}{a}
+```
+
+The joint limits are set to 180°/s and 6 rad/s². Free moves use 30 % of that ($v$ = 0.94 rad/s, $a$ = 1.8 rad/s²), so 1.5 rad take 2.1 s. With a
+cube in the gripper it is 15 %, and the same angle takes 3.7 s.
+
+**7. What an obstacle hides (task 2).** The overhead camera hangs $H$ = 1.2 m above the table. An obstacle of height $h$ at the distance $d$
+from the point below the camera hides the table up to
+
+```math
+d_{hidden} = d \, \frac{H}{H - h}
+```
+
+A 30 cm high pillar at 0.30 m hides everything behind it up to 0.40 m. The wrist camera searches there.
+
 ## What I learned
 
 - One camera above the table is not enough: the arm hides the cube just when it matters. A second camera on the wrist sees it from there.
