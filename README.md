@@ -1,12 +1,14 @@
 # UR5e pick and place with YOLOv8
 
-A UR5e with a Robotiq 2F-140 gripper looks for coloured cubes with RGB-D cameras, picks the wanted one and drops it into a bin. It runs in Gazebo with ROS 2 and MoveIt 2. YOLOv8 finds the cubes, and the depth image gives their exact position.
+A UR5e with a Robotiq 2F-140 gripper (in task 4 two of them) looks for coloured cubes with RGB-D cameras, picks the wanted one and drops it into a bin. It runs in Gazebo with ROS 2 and MoveIt 2. YOLOv8 finds the cubes, and the depth image gives their exact position.
 
-| Task 1 | Task 2 | Task 3 |
-|---|---|---|
-| ![Task 1](media/task1_pick_and_place.gif) | ![Task 2](media/task2_obstacles.gif) | ![Task 3](media/task3_shelf_three_cameras.gif) |
+| Task 1 | Task 2 |
+|---|---|
+| ![Task 1](media/task1_pick_and_place.gif) | ![Task 2](media/task2_obstacles.gif) |
+| **Task 3** | **Task 4** |
+| ![Task 3](media/task3_shelf_three_cameras.gif) | ![Task 4](media/task4_doors.gif) |
 
-*Left in each animation: the simulation. Right: what YOLOv8 sees in the overhead camera (top) and the wrist camera (bottom); in task 3 in the front, wrist and overhead cameras (top to bottom). 2x speed (task 2: 4x). Videos at normal speed: [Task 1](videos/task1_pick_and_place.mp4) · [Task 2](videos/task2_obstacles.mp4) · [Task 3](videos/task3_shelf.mp4)*
+*Left in each animation: the simulation. Right: what YOLOv8 sees in the overhead camera (top) and the wrist camera (bottom); in tasks 3 and 4 in the front, wrist and overhead cameras (top to bottom). 2x speed (task 2: 4x, task 4: 8x). Videos at normal speed: [Task 1](videos/task1_pick_and_place.mp4) · [Task 2](videos/task2_obstacles.mp4) · [Task 3](videos/task3_shelf.mp4) · [Task 4](videos/task4_doors.mp4)*
 
 This is the follow-up of [UR5e pick and place in simulation](https://github.com/anandpulikkaparambe/ur5e-sim-pick-and-place-public), where the cube positions came from the simulator. Its four tasks get cameras one by one:
 
@@ -14,8 +16,8 @@ This is the follow-up of [UR5e pick and place in simulation](https://github.com/
 |---|---|---|
 | 1 | [Pick and place with two cameras](task1_pick_and_place/README.md) | 36 of 36 runs with random cube positions, all four colours |
 | 2 | [Around obstacles](task2_obstacles/README.md) | 19 of 20 runs, no obstacle touched |
-| 3 | [From a shelf](task3_shelf/README.md) | 15 of 16 runs with all four cubes in the bin, 63 of 64 cubes |
-| 4 | Two arms and doors | planned |
+| 3 | [From a shelf](task3_shelf/README.md) | 21 of 22 runs with all four cubes in the bin, 87 of 88 cubes |
+| 4 | [Two arms, and cubes behind doors](task4_doors/README.md) | 21 of 21 runs with random places of doors and cubes, 84 of 84 cubes in the bin, all doors closed |
 
 ## How accurate are the cameras?
 
@@ -33,7 +35,7 @@ The worst values are cubes that are partly hidden. The arm hides cubes from the 
 
 ## How it works
 
-1. **Two cameras.** One hangs from a tripod above the table and sees everything. One sits on the gripper and looks at the cube from close by, also where the arm blocks the view from above. For the shelf, a third one looks at the racks from the front.
+1. **Two cameras.** One hangs from a tripod above the table and sees everything. One sits on the gripper and looks at the cube from close by, also where the arm blocks the view from above. For the shelf, a third one looks at the racks from the front. It also finds the doors and measures how far they are open.
 2. **YOLOv8 with rotated boxes** marks the top face of each cube (in the shelf its front) and gives its colour. It runs on the CPU.
 3. **The depth image** gives the height, position and rotation of that face. Boxes that do not have the size of a cube are dropped.
 4. **Obstacles** are not learned. Everything else that stands on the table in the depth image is one.
@@ -124,10 +126,6 @@ A 30 cm high pillar at 0.30 m hides everything behind it up to 0.40 m. The wrist
 - A cube that is half hidden looks like a smaller cube somewhere else. A simple size check catches most of these wrong positions.
 - A model has to see what it should ignore. The first one had only been shown cubes and called a teal block a green cube. Now the training images contain many other objects, and a check of the height catches the rest.
 - The finger position is a poor sign of a successful grasp. Looking at the table after the lift is a better one.
-
-## Next
-
-- Task 4 with cameras: two arms, and cubes behind doors.
 
 ## Tech
 

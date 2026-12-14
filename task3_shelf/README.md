@@ -15,7 +15,7 @@ Four cubes lie in the racks of a shelf. The overhead camera cannot look in there
 
 ## What the arm does, step by step
 
-| Step | Planner | What was used in the 16 runs |
+| Step | Planner | What was used in the first 16 runs |
 |---|---|---|
 | Move in front of the cube | PTP, if blocked over or around | 42 direct, 5 over, 17 around with RRTConnect |
 | Reach in, 12 cm | LIN, 10 % speed | 64 straight lines |
@@ -53,12 +53,13 @@ x = x_c - d \cos\theta \qquad y = y_c - d \sin\theta
 | Test | Result |
 |---|---|
 | Four cubes in random places and slightly turned, 16 runs | 15 runs with all four in the bin, 63 of 64 cubes |
+| The same with the changes from task 4, 6 runs | 6 runs with all four in the bin, 24 of 24 cubes |
 
 A run takes 97 to 171 s. Success was judged with Gazebo's positions. At its first look the front camera found all cubes
 in every run. In the first 10 runs it was 0.7 mm (median) off, and the wrist camera 0.3 mm. Before the fixes to the software, 9 of 12
-runs succeeded. In the run that failed, the arm stopped on the way to the bin for a reason
-that was not found, and let go of the cube there. It now keeps the cube and plans again. This has not happened again, so
-that part is untested; the last 6 of the 16 runs were done with it.
+runs succeeded. In the run that failed, the arm stopped on the way to the bin and let
+go of the cube there. The likely reason showed up in [task 4](../task4_doors/README.md): the cube can hit the rim of the bin. It is
+now carried 4 cm higher and the bin is planned 2 cm larger. The 6 runs after that change all succeeded.
 
 ## What I learned
 
